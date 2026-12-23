@@ -65,6 +65,7 @@ node tools/serve.mjs 8080
 - `tests/pullout.mjs`: pulls out every team that gets a fire warning, then leaves it alone, two runs of each mission. Of 63 pulled out, 1 was hurt later and 11 were warned again after arriving. Before the change it was 9 and 47 of 62.
 - `tests/danger.mjs`: the pause says it is a pause, Pull out shows where a team is going, and the result says why a team was hurt.
 - `tests/dayscheck.mjs`: checks the daily fires again after a rule change.
+- `tests/alert.mjs`: a fire warning goes away as soon as it stops being true.
 - `tests/page.mjs`: the first mission played in a browser with real mouse and touch input, including a reload.
 - One AI tester played it cold and reported what confused it. Its main points were fixed.
 - Screens looked at on desktop, 1024x600, 375x812 and 812x375.
