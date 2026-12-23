@@ -6,7 +6,7 @@ export const FUEL = { // speed: metres a minute with no wind. wind: how strongly
   [GRASS]: { name: 'Dry grass', speed: 3.3, wind: 3.1, heat: .62, mins: 8, cut: .75 }, [BRUSH]: { name: 'Brush', speed: 2.6, wind: 3, heat: 1.05, mins: 13, cut: 1.15 }, [TIMBER]: { name: 'Forest', speed: 1.75, wind: 2.7, heat: 1.75, mins: 30, cut: 1.5 }, [GREEN]: { name: 'Green field', speed: .8, wind: 1.8, heat: .34, mins: 8, cut: .7 }, [HOUSE]: { name: 'Building', speed: 2.4, wind: 1.2, heat: 2.2, mins: 34, cut: 9 }, [ROAD]: { name: 'Road', speed: 1.4, wind: 2.4, heat: .5, mins: 2.5, cut: .28 },
 };
 // A road stops small flames. Big ones (over JUMP) get across it, slowly. A cut line stops both; only embers fly over that.
-export const JUMP = .42, SLOPE_WIND = 45, EMBER_WIND = 18, EMBER_HEAT = .5;
+export const JUMP = .42, SLOPE_WIND = 45, SMOULDER = 7, EMBER_WIND = 18, EMBER_HEAT = .5;
 export const emberReach = w => w < EMBER_WIND ? 0 : 50 + (w - EMBER_WIND) * 9;
 // Sixteen directions: four sides, four corners, eight knight's moves, with the cells each one passes.
 const NO = [], NX = [], NZ = [], NI = [], NA = [], NBB = []; for (const [x, z] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, 1], [1, -1], [-1, -1], [2, 1], [2, -1], [-2, 1], [-2, -1], [1, 2], [1, -2], [-1, 2], [-1, -2]]) { const d = hyp(x, z), X = Math.sign(x), Z = Math.sign(z) * G; NO.push(x + z * G); NX.push(x / d); NZ.push(z / d); NI.push(1 / d / CS); NA.push(Math.abs(z) === 2 ? Z : X); NBB.push(Math.abs(x) === 2 || Math.abs(z) === 2 ? X + Z : Z); }
@@ -21,9 +21,11 @@ export class Fire {
   }
   copy() { const f = Object.create(Fire.prototype); Object.assign(f, this); for (const k of ['state', 'prog', 'born', 'hot', 'shutIn', 'lead', 'wet']) f[k] = this[k].slice(); f.live = this.live.slice(); f.arr = f.byr = f.pc = f.bar = null; return f; }
   burnable(i) { return this.state[i] === 0 && this.fuel[i] !== NONE && !this.line[i]; }
-  flame(i) { if (this.state[i] !== 1) return 0; const a = (this.t - this.born[i]) / FUEL[this.fuel[i]].mins; return this.hot[i] * (a < .1 ? .35 + 6.5 * a : a < .4 ? 1 : Math.max(.08, 1 - (a - .4) * 1.5)); }
+  flame(i) { if (this.state[i] !== 1) return 0; if (this.t < this.born[i]) return .1; const a = (this.t - this.born[i]) / FUEL[this.fuel[i]].mins; return this.hot[i] * (a < .1 ? .35 + 6.5 * a : a < .4 ? 1 : Math.max(.08, 1 - (a - .4) * 1.5)); }
   // Fastest speed at cell i, its heading, and how stretched the spread is.
   pace(i, wx, wz, out) { const F = FUEL[this.fuel[i]], ex = wx + this.land.sx[i] * SLOPE_WIND, ez = wz + this.land.sz[i] * SLOPE_WIND, w = Math.sqrt(ex * ex + ez * ez), wet = Math.min(1, this.wet[i] + this.land.damp[i]); let r = F.speed * this.land.load[i] * this.dry * (1 + F.wind * (Math.min(w, 60) / 20) ** 1.15); r *= Math.max(0, 1 - wet * 1.15) * (this.slurry[i] > .2 ? .02 : 1); out.r = r; out.e = .93 * w / (w + 9); out.x = w ? ex / w : 0; out.z = w ? ez / w : 0; return out; }
+  // An ember smoulders for a few minutes before it spreads: time for someone nearby to stamp it out.
+  smoulder(i) { if (this.light(i, .2)) { this.born[i] = this.t + SMOULDER; return true; } return false; }
   light(i, hot = .3) { if (!this.burnable(i)) return false; this.state[i] = 1; this.born[i] = this.t; this.hot[i] = clamp(hot, .06, 1.25); this.live.push(i); this.burned++; return true; }
   douse(i) { if (this.state[i] === 1) { this.state[i] = 2; this.hot[i] = 0; } }
   // Bare ground, finished line and retardant all block the way.
@@ -31,7 +33,7 @@ export class Fire {
   step(dt, wx, wz, ahead) {
     this.t += dt; if (!ahead) this.walls(); const bar = this.bar, add = this.arr ||= new Float32Array(N), by = this.byr ||= new Float32Array(N), P = this.pc ||= new Float32Array(N * 3), hit = [], o = {}, done = this.shutIn, st = this.state, live = this.live, F = this.fuel, ld = this.lead, L = this.line; let k = 0;
     for (let q = 0; q < live.length; q++) {
-      const i = live[q]; if (st[i] !== 1) continue; if (this.t - this.born[i] > MINS[F[i]]) { st[i] = 2; continue; } live[k++] = i; if (done[i]) continue;
+      const i = live[q]; if (st[i] !== 1) continue; if (this.t - this.born[i] > MINS[F[i]]) { st[i] = 2; continue; } live[k++] = i; if (done[i] || this.t < this.born[i]) continue;
       let open = 0, heat = -1; const more = 1 + ld[i] / dt; ld[i] = 0;
       for (let n = 0; n < 16; n++) {
         const j = i + NO[n]; if (st[j] !== 0 || F[j] === NONE || L[j]) continue;
