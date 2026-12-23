@@ -32,9 +32,9 @@ export function noiseTex() {
   const n = new THREE.DataTexture(d, S, S, THREE.RGBAFormat); n.wrapS = n.wrapT = THREE.RepeatWrapping; n.magFilter = THREE.LinearFilter; n.minFilter = THREE.LinearMipmapLinearFilter; n.generateMipmaps = true; n.anisotropy = 4; n.needsUpdate = true; return n;
 }
 const SKY = { // zenith, horizon, sun glow, light, strength, ambient sky, ambient ground, ambient strength
-  late: ['#4a7fae', '#e3c9a2', '#ffbf6a', '#ffd9a0', 3.7, '#a9bfd6', '#8a6a48', 1.45],
-  gold: ['#4d6690', '#f0a868', '#ff8c3c', '#ffb469', 3.7, '#a3a5c8', '#83603f', 1.5],
-  dusk: ['#2c2c50', '#c8553a', '#ff5a22', '#ff8248', 2.6, '#82709c', '#5a3c33', 1.5],
+  late: ['#3f6f9e', '#d9b183', '#ffad58', '#ffc98a', 3.9, '#8fa9cc', '#6b5138', .92],
+  gold: ['#4d6690', '#f0a868', '#ff8c3c', '#ffb469', 3.9, '#9299c4', '#6a4a34', 1.0],
+  dusk: ['#2c2c50', '#c8553a', '#ff5a22', '#ff8248', 3.0, '#7f70a4', '#523630', 1.25],
   night: ['#080d1f', '#1c2439', '#0a1428', '#9db6ea', 1.15, '#41588a', '#1c2130', 1.5],
 }; for (const k in SKY) SKY[k] = SKY[k].map(v => typeof v === 'string' ? C(v) : v);
 const cur = SKY.late.map(v => v.isColor ? v.clone() : v);
@@ -52,7 +52,7 @@ export class Env {
   setShadow(px) { const s = this.sun.shadow; this.sun.castShadow = !!px; if (px) { s.mapSize.set(px, px); s.map?.dispose(); s.map = null; s.bias = -.0012; s.normalBias = 1.6; } }
   // clock: minutes after midnight. smoke: 0 to 1, how much of the sky is smoke.
   update(clock, smoke, focus, span, dt) {
-    const h = clock / 60 % 24, K = [[0, 'night'], [4.6, 'night'], [6.2, 'dusk'], [7.4, 'gold'], [9, 'late'], [15.8, 'late'], [18, 'gold'], [19.6, 'dusk'], [20.7, 'night'], [24, 'night']]; let i = 0; while (h >= K[i + 1][0]) i++; const a = SKY[K[i][1]], b = SKY[K[i + 1][1]], k = smooth(K[i][0], K[i + 1][0], h); for (let q = 0; q < 8; q++) if (a[q].isColor) cur[q].copy(a[q]).lerp(b[q], k); else cur[q] = lerp(a[q], b[q], k);
+    const h = clock / 60 % 24, K = [[0, 'night'], [4.6, 'night'], [6.2, 'dusk'], [7.4, 'gold'], [9, 'late'], [15.2, 'late'], [17.3, 'gold'], [19.4, 'dusk'], [20.7, 'night'], [24, 'night']]; let i = 0; while (h >= K[i + 1][0]) i++; const a = SKY[K[i][1]], b = SKY[K[i + 1][1]], k = smooth(K[i][0], K[i + 1][0], h); for (let q = 0; q < 8; q++) if (a[q].isColor) cur[q].copy(a[q]).lerp(b[q], k); else cur[q] = lerp(a[q], b[q], k);
     const day = clamp(smooth(5.4, 7.5, h) * (1 - smooth(18.8, 20.6, h))), moon = h > 20.1 || h < 5.6; this.day = day; const el = moon ? .62 : Math.max(.045, Math.sin(clamp((h - 5.8) / 14.3) * Math.PI) * .95), az = moon ? 2.2 : lerp(-2.1, .62, clamp((h - 5.8) / 14.3)); U.uSun.value.set(Math.cos(az) * -1, el, Math.sin(az) * -.9).normalize();
     const dim = moon ? smooth(20.1, 20.9, h) + (h < 5.6 ? 1 - smooth(5, 5.6, h) : 0) : 1 - smooth(19.6, 20.1, h) * .9; U.uHor.value.copy(cur[1]); U.uZen.value.copy(cur[0]); U.uGlowCol.value.copy(cur[2]); this.sun.color.copy(cur[3]); this.sun.intensity = cur[4] * clamp(dim, .1, 1) * (1 - smoke * .25); U.uSunCol.value.copy(cur[3]).multiplyScalar(this.sun.intensity * .33); this.hemi.color.copy(cur[5]); this.hemi.groundColor.copy(cur[6]); this.hemi.intensity = cur[7]; U.uDay.value = day; U.uSmokeSky.value = smoke; U.uFog.value = lerp(.000105, .00016, smoke) * (1 + (1 - day) * .15); U.uT.value += dt; U.uFlick.value = .86 + .1 * Math.sin(U.uT.value * 9.1) + .08 * Math.sin(U.uT.value * 23.7 + 1);
     const L = U.uSun.value, s = this.sun; if (s.castShadow) { const q = span / 24, x = Math.round(focus.x / q) * q, z = Math.round(focus.z / q) * q, key = `${x},${z},${span},${Math.round(L.y * 90)},${Math.round(L.x * 60)}`; if (key !== this.key || (this.age = (this.age || 0) + dt) > 1.2) { this.key = key; this.age = 0; s.target.position.set(x, focus.y, z); s.position.set(x + L.x * 3000, focus.y + Math.max(L.y, .16) * 3000, z + L.z * 3000); const c = s.shadow.camera; Object.assign(c, { left: -span, right: span, top: span, bottom: -span, near: 200, far: 6000 }); c.updateProjectionMatrix(); this.redo = true; } } else { s.position.copy(L).multiplyScalar(3000); s.target.position.set(0, 0, 0); }
