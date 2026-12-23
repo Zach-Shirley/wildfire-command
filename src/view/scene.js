@@ -4,7 +4,7 @@ import { clamp, lerp, smooth, hyp } from '../sim/util.js';
 import { W, G, cx, cz } from '../sim/land.js'; import { KINDS } from '../sim/game.js';
 import { Env, U } from './env.js'; import { LOOKS } from './looks.js'; import { Ground } from './ground.js'; import { Plants } from './plants.js'; import { Fx } from './fx.js'; import { Post } from './post.js';
 import { makeUnits, house, ruin, paint } from './models.js';
-export const QUALITY = { low: { px: 1.0e6, shadow: 0, plants: .5, bloom: 1, msaa: 0, smoke: 260, flames: 700, sparks: 160, detail: .7 }, medium: { px: 1.9e6, shadow: 1024, plants: .85, bloom: 1, msaa: 2, smoke: 480, flames: 1400, sparks: 320, detail: .9 }, high: { px: 3.6e6, shadow: 2048, plants: 1, bloom: 1, msaa: 4, smoke: 820, flames: 2600, sparks: 600, detail: 1.25 } };
+export const QUALITY = { low: { px: 1.0e6, shadow: 0, plants: .5, bloom: 1, msaa: 0, smoke: 260, flames: 700, sparks: 160, detail: .4, cloud: .25 }, medium: { px: 1.9e6, shadow: 1024, plants: .85, bloom: 1, msaa: 0, smoke: 480, flames: 1400, sparks: 320, detail: .6, cloud: .3 }, high: { px: 3.6e6, shadow: 2048, plants: 1, bloom: 1, msaa: 4, smoke: 820, flames: 2600, sparks: 600, detail: 1.25, cloud: .5 } };
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 let models; const houses = {};
 export class View {
@@ -57,8 +57,8 @@ export class View {
     const sky = clamp(this.ground.total / 420) ** .6 * .9; this.smokeSky += (sky - this.smokeSky) * (this.first ? 1 : 1 - Math.exp(-dt * .5)); const span = clamp(this.now.d * .95, 260, 1500); this.env.update(g.def.clock + g.t, this.smokeSky, this.at, Math.round(span / 60) * 60, dt); this.fx.uAmb.value.copy(this.env.hemi.color).multiplyScalar(this.env.hemi.intensity * .62);
     U.uCast.value += ((o.forecast != null ? 1 : 0) - U.uCast.value) * Math.min(1, dt * 7); if (o.forecast != null) U.uCastT.value = Math.max(.01, o.forecast);
     const S = clamp(this.now.d * .0031, 1.7, 5.6), t = performance.now() / 1000; for (const v of this.units) this.place(v, f, S, dt, fd, t, o); for (const { h, m } of this.homes) if (h.lost && !m.userData.ruin) { h.burnT ??= g.t; const k = clamp((g.t - h.burnT) / 16); m.scale.y = 1.3 * (1 - k * .55); if (k >= 1) { m.userData.ruin = 1; m.geometry = houses.ruin ||= ruin(3); m.scale.setScalar(1.3); } }
-    this.fx.update(fd, g, this.cam, w); this.ground.cull(this.cam.position); this.plants.cull(this.cam, this.env.redo && this.q.shadow); this.orders(o); if (this.env.redo && this.q.shadow) { this.r.shadowMap.needsUpdate = true; this.env.redo = false; }
-    this.r.info.reset(); if (this.lastShadow = this.r.shadowMap.needsUpdate) { } this.post.render(this.scene, this.cam, { t, under: 0, hurt: o.hurt || 0, cold: 0, fade: o.fade || 0, gamma: o.gamma || 1 }); this.first = false;
+    this.fx.update(fd, g, this.cam, w); this.ground.cull(this.cam.position, this.q.detail); this.plants.cull(this.cam, this.env.redo && this.q.shadow); this.orders(o); if (this.env.redo && this.q.shadow) { this.r.shadowMap.needsUpdate = true; this.env.redo = false; }
+    this.r.info.reset(); if (this.lastShadow = this.r.shadowMap.needsUpdate) { } this.fx.uV.value = this.now.d; this.post.render(this.scene, this.cam, { t, fx: this.fx, under: 0, hurt: o.hurt || 0, cold: 0, fade: o.fade || 0, gamma: o.gamma || 1 }); this.first = false;
   }
   place(v, f, S, dt, fd, t, o) {
     const u = v.u, g = this.game, L = g.land, G_ = v.g, x = lerp(u.px, u.x, f), z = lerp(u.pz, u.z, f), air = KINDS[u.type].air; G_.visible = u.out !== 'lost' && !(u.type === 'tanker' && (u.gone || !u.job)); if (!G_.visible) { v.ring.visible = false; v.pos = null; return; }

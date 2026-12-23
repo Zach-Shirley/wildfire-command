@@ -18,7 +18,7 @@ export class Ground {
     const decl = 'uniform vec3 cG1,cG2,cB1,cB2,cT,cV1,cV2,cR,cD; uniform float uSea;', near = `
       vec2 p=vWP.xz; vec4 n1=nz(p*.0021), n2=nz(p*.011), n3=nz(p*.047); vec2 wr=(n2.rg-.5)*.0145+(n3.rg-.5)*.0042; vec2 uv=muv(p); vec4 F=texture2D(uF,uv+wr); F=pow(F,vec4(1.6)); F/=max(.001,F.r+F.g+F.b+F.a);
       float v=n1.g*.5+n2.r*.3+n3.g*.35; float fine=.8+n3.b*.4; vec3 col=F.r*mix(cG1,cG2,smoothstep(.35,.8,v))+F.g*mix(cB1,cB2,smoothstep(.35,.8,v))+F.b*cT*(.75+.5*n3.r)+F.a*mix(cV1,cV2,smoothstep(.4,.7,n2.g+.18*sin(p.x*.32+p.y*.1))); col*=fine;
-      float sl=1.-normalize(vN).y; float rk=smoothstep(.2,.36,sl+(n3.g-.5)*.13); float st=nz(vec2(p.x*.004+p.y*.003,vWP.y*.022)).g, ck=nz(p*.021).a*.6+nz(p*.06+.3).a*.5; vec3 rock=cR*(.42+.5*smoothstep(.3,.7,st)+.42*ck+.35*(n3.b-.5)); rock=mix(rock,cT*1.1,.55*smoothstep(.55,.75,n2.r)); col=mix(col,rock,rk);
+      float sl=1.-normalize(vN).y; float rk=smoothstep(.2,.36,sl+(n3.g-.5)*.13); float st=nz(vec2(p.x*.004+p.y*.003,vWP.y*.022)).g, ck=nz(p*.021).a*.6+nz(p*.06+.3).a*.5; st=mix(.62,st,smoothstep(.12,.26,cR.r-cR.b)); vec3 rock=cR*(.42+.5*smoothstep(.3,.7,st)+.42*ck+.35*(n3.b-.5)); rock=mix(rock,cT*1.1,.55*smoothstep(.55,.75,n2.r)); col=mix(col,rock,rk);
       if(uSea>-90.){ float sh=smoothstep(uSea+7.,uSea+1.5,vWP.y+(n2.g-.5)*5.); col=mix(col,vec3(.66,.58,.44)*(.8+.3*n3.b),sh); }
       vec4 P=texture2D(uP,uv+(n3.rg-.5)*.0012); vec3 road=mix(cD*1.02,vec3(.36,.34,.33),.55)*(.85+.3*n3.b); col=mix(col,road,smoothstep(.2,.75,P.r));
       vec4 A=texture2D(uA,uv+wr), B=texture2D(uB,uv+wr*.6); float rag=(n3.g-.5)*.55+(n2.b-.5)*.35; float ch=smoothstep(.34,.6,A.r+rag*.8*step(.02,A.r)); vec3 ash=mix(vec3(.026,.024,.023),vec3(.2,.19,.185),smoothstep(.52,.86,n2.g*.6+n3.b*.5)*(1.-B.r)); col=mix(col,ash,ch*.95);
@@ -52,6 +52,6 @@ export class Ground {
   }
   // Paints newly cut line, joining neighbouring cells so it reads as one track.
   lines() { const L = this.g.fire.line, D = this.drawn, x = this.cx, k = this.S / W; let any = false; for (let i = 0; i < N; i++) if (L[i] && !D[i]) { D[i] = L[i]; any = true; x.globalCompositeOperation = 'lighter'; x.strokeStyle = x.fillStyle = 'rgb(0,255,0)'; const w = (L[i] === 2 ? 11 : 7) * k; x.lineWidth = w; let n = 0; for (const o of [1, -1, G, -G, G + 1, G - 1, 1 - G, -G - 1]) if (D[i + o]) { if (Math.abs(o) !== 1 && Math.abs(o) !== G) { const a = i + (Math.abs(o) % G === 1 ? Math.sign(o) : -Math.sign(o)), b = i + (o > 0 ? G : -G); if (D[a] || D[b]) continue; } n++; x.beginPath(); x.moveTo(cx(i) * k, cz(i) * k); x.lineTo(cx(i + o) * k, cz(i + o) * k); x.stroke(); } if (!n) { x.beginPath(); x.arc(cx(i) * k, cz(i) * k, w / 2, 0, 7); x.fill(); } x.globalCompositeOperation = 'source-over'; } if (any) this.paint.needsUpdate = true; }
-  cull(cam) { for (const t of this.tiles) { const d = t.userData.c.distanceTo(cam); t.geometry = d > 900 ? t.userData.far : t.userData.near; t.renderOrder = 3 + d * 1e-5; } }
+  cull(cam, k = 1) { for (const t of this.tiles) { const d = t.userData.c.distanceTo(cam); t.geometry = d > 900 * Math.min(1, k) ? t.userData.far : t.userData.near; t.renderOrder = 3 + d * 1e-5; } }
   glowAt(x, z) { const i = clamp(Math.floor(z / W * this.GG), 0, this.GG - 1) * this.GG + clamp(Math.floor(x / W * this.GG), 0, this.GG - 1); return this.gl[i * 4] / 255; }
 }
