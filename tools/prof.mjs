@@ -1,0 +1,2 @@
+// Reads the newest .cpuprofile in shots/ and lists the slowest functions.
+import fs from 'node:fs'; const f = fs.readdirSync('shots').filter(x => x.endsWith('.cpuprofile'))[0], p = JSON.parse(fs.readFileSync('shots/' + f)), t = {}, id = {}; p.nodes.forEach(n => id[n.id] = n); p.samples.forEach((s, i) => { const c = id[s].callFrame, k = c.functionName + ':' + (c.lineNumber + 1); t[k] = (t[k] || 0) + p.timeDeltas[i]; }); console.log(Object.entries(t).sort((a, b) => b[1] - a[1]).slice(0, 12).map(e => e[0] + ' ' + (e[1] / 1000 | 0)).join('\n')); fs.unlinkSync('shots/' + f);

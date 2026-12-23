@@ -1,0 +1,11 @@
+{
+  "name": "wildfire-command",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "start": "node tools/serve.mjs 5187",
+    "test": "node tests/rules.mjs && node tests/play.mjs 3",
+    "test:page": "node tests/page.mjs"
+  }
+}
