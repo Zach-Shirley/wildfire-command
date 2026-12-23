@@ -1,0 +1,7 @@
+// Does Pull out end somewhere that stays safe? Every team that gets the "fire reaches us" warning is pulled out once and then left alone. node tests/pullout.mjs [seeds]
+import { Game } from '../src/sim/game.js'; import { MISSIONS } from '../src/sim/missions.js'; import { makeBot } from './bots.mjs';
+let out = 0, again = 0, hurt = 0, hurtOther = 0, none = 0; const n = +(process.argv[2] || 3), where = [];
+for (const m of MISSIONS) for (let seed = 1; seed <= n; seed++) { const g = new Game(m, seed), b = makeBot('sloppy', g, seed), real = g.order, st = new Map();
+  g.order = (u, k, p) => st.has(u) ? 'pulled out' : real(u, k, p);
+  while (!g.over) { b(); g.step(); for (const u of g.units) { const s = st.get(u); if (!s && u.risk === 2 && !u.out) { const e = g.pullOut(u); if (e) { none++; st.set(u, { bad: 1 }); } else { out++; st.set(u, { t: g.t }); } } else if (s && !s.bad) { if (!u.fleeing && !u.path && !s.there) s.there = 1; if (s.there && u.risk === 2 && !u.fleeing && !s.again) { s.again = 1; again++; } if (u.out && !s.hurt) { s.hurt = 1; hurt++; where.push(`${m.id}/${seed} ${u.name} ${(g.t - s.t).toFixed(0)}min ${s.there ? 'after arriving' : 'on the way'}`); } } } g.events.length = 0; } for (const u of g.units) if (u.out && !st.has(u)) hurtOther++; }
+console.log(`pulled out ${out}, no way out ${none}; warned again after arriving ${again}, hurt after pulling out ${hurt}; hurt with no warning ${hurtOther}`); console.log(where.join('\n')); process.exitCode = hurt > out * .03 || again > out * .05 ? 1 : 0;

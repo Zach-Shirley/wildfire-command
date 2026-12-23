@@ -1,0 +1,4 @@
+// Are the daily fires still beatable after a rule change? Prints the landscape to use for each day, changing it only if no scripted player wins. node tests/dayscheck.mjs [part] [parts]
+import { Game } from '../src/sim/game.js'; import { makeWild } from '../src/sim/wild.js'; import { DAYS } from '../src/sim/days.js'; import { play } from './bots.mjs'; const [, , part = 0, parts = 1] = process.argv;
+const TRY = [['sloppy', 1], ['careful', 1], ['sloppy', 2], ['sloppy', 3], ['careful', 2]], wins = m => TRY.some(([b, k]) => play(Game, m, b, 1, 0, k).over.win);
+Object.entries(DAYS).forEach(([d, s], n) => { if (n % parts != part) return; for (const t of [s, ...[0, 1, 2, 3, 4, 5, 6, 7].filter(t => t !== s)]) { const m = makeWild(+d + t * 100003); if (!wins(m) || play(Game, m, 'idle', 1).over.win) continue; console.log(d, t, t === s ? '' : 'changed'); return; } console.log(d, 'none'); });

@@ -62,6 +62,9 @@ node tools/serve.mjs 8080
 - `tests/days.mjs`: picks each daily fire ahead of time. Until 21 March 2027, every one was beaten by a scripted player and lost by doing nothing.
 - `tests/reopen.mjs`: a half-finished fire survives a page reload exactly, and how loud each sound is.
 - `tests/orders.mjs`: every kind of order given with real clicks on the last mission: burnout, two-tap line, water, retardant, evacuation, pulling out.
+- `tests/pullout.mjs`: pulls out every team that gets a fire warning, then leaves it alone, two runs of each mission. Of 63 pulled out, 1 was hurt later and 11 were warned again after arriving. Before the change it was 9 and 47 of 62.
+- `tests/danger.mjs`: the pause says it is a pause, Pull out shows where a team is going, and the result says why a team was hurt.
+- `tests/dayscheck.mjs`: checks the daily fires again after a rule change.
 - `tests/page.mjs`: the first mission played in a browser with real mouse and touch input, including a reload.
 - One AI tester played it cold and reported what confused it. Its main points were fixed.
 - Screens looked at on desktop, 1024x600, 375x812 and 812x375.
@@ -69,6 +72,7 @@ node tools/serve.mjs 8080
 ## Known limits
 
 - On built-in graphics, the Auto setting lowers the sharpness of the picture to stay near 40 to 45 frames a second at full HD. A real phone has not been tested, only a phone-sized browser.
+- Pulled-out teams go to burned or clear ground and move again by themselves if the fire turns, but no spot is certain: about 1 in 6 were warned again, and 1 of 63 was hurt.
 - Random fires vary in difficulty and are not checked in advance, so a few may not be winnable. Daily fires are.
 - Sound was made from filtered noise and its levels were measured, but nobody has listened to it yet.
 

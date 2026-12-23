@@ -42,3 +42,4 @@ button{touch-action:manipulation}.bd,.grid,.cards,.places{overscroll-behavior:co
 .hud:has(.toast.show) .coach.show{display:none}@media(min-width:701px) and (min-height:481px){.coach{top:calc(74px + var(--st))}}
 .mapbox{margin-bottom:12px}@media(max-height:480px){.mapbox{width:min(100%,190px)}.panel.res{overscroll-behavior:contain}}
 @media(max-height:480px){.panel.slim.res .bd{align-self:stretch;max-height:calc(100vh - 32px);overflow-y:auto}}
+.coach button{white-space:nowrap;flex:none}.hud.why .toast{display:none}.hud.why .coach.show{display:flex!important}.res li small{display:block;color:var(--mu);font-size:13px;font-weight:500;line-height:1.35;margin-top:2px}
