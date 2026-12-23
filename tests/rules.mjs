@@ -10,4 +10,6 @@ for (const ahead of [30, 60]) { const e = []; let miss = 0, all = 0, early = 0; 
 { const run = () => { const g = new Game(MISSIONS[7], 3); while (g.t < 90) g.step(); return g.fire.state.join('') + g.wind.deg; }; ok('same start, same fire', run() === run()); }
 // 5. Fire climbs faster than it comes down.
 { const g = new Game(MISSIONS[2], 1), o = {}, f = g.fire; let up = 0, n = 0; for (let i = 0; i < G * G; i++) if (g.land.fuel[i] === 2 && Math.hypot(g.land.sx[i], g.land.sz[i]) > .35) { f.pace(i, 0, 0, o); up += (1 + o.e) / (1 - o.e); n++; } ok('fire climbs faster than it creeps down', up / n > 4, `${(up / n).toFixed(1)} times on slopes over 35%`); }
+// 6. Everyone can be reached: each evacuation team and engine can drive to each place.
+{ const no = []; for (const m of MISSIONS) { const g = new Game(m, 1); for (const u of g.units) if (u.type === 'van' || u.type === 'engine') for (const p of g.places) if (p.people && g.order(u, 'go', [[p.x, p.z]])) no.push(`${m.id}: ${u.name} to ${p.name}`); } ok('every place with people can be reached by road', !no.length, no.join(', ')); }
 process.exitCode = bad ? 1 : 0;
