@@ -29,7 +29,7 @@ class App {
   // ---- orders ----
   get playing() { return this.mode === 'play' && !this.hud.open; }
   select(u, fly) { if (!this.playing) return; if (this.sel === u && fly) { const v = this.view.units[u.id]; if (v.pos) this.lookAt(u.x, u.z, Math.min(this.view.goal.d, 750)); return; } this.sel = u; this.setDraw(u && u.type === 'tanker' && !u.out ? 'drop' : null); this.snd.play('tap'); if (u && fly && this.view.units[u.id].pos) { const p = this.view.toScreen(...this.view.units[u.id].pos); if (!p || p[0] < 30 || p[1] < 60 || p[0] > innerWidth - 30 || p[1] > innerHeight - 170) this.lookAt(u.x, u.z); } this.teach('select'); }
-  setDraw(k) { this.draw = this.draw === k ? null : k; this.draft = null; this.planned = null; this.hud?.setTip(); canvas.style.cursor = this.draw ? 'crosshair' : ''; if (k) this.teach('draw'); }
+  setDraw(k) { this.draw = this.draw === k ? null : k; this.draft = null; this.planned = null; this.hud?.setTip(); canvas.style.cursor = this.draw ? 'crosshair' : ''; if (k) this.teach('draw'); this.hud?.hud.classList.toggle('drawing', !!this.draw); }
   halt() { this.g.halt(this.sel); this.snd.play('tap'); }
   pullOut() { const e = this.g.pullOut(this.sel); if (e) this.hud.note({ kind: 'note', text: e }); else this.snd.play('radio'); }
   lookAt(x, z, d) { this.view.look(x, z, d); }

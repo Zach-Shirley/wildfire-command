@@ -1,6 +1,6 @@
 // The colours of each kind of country.
 export const LOOKS = {
-  gold: { grass: ['#b8964e', '#d3b468'], brush: ['#7b7440', '#93894c'], floor: '#5d5a34', green: ['#6d8a3f', '#87a04e'], rock: '#8f8068', dirt: '#a5835a', tree: ['#4d6234', '#647a3c', '#3d532f'], bush: ['#75743c', '#8a8446', '#5e6636'], mix: .25, far: '#7f7c50' },
+  gold: { grass: ['#a8935c', '#c9b57c'], brush: ['#75724a', '#8c8656'], floor: '#5d5a34', green: ['#6d8a3f', '#87a04e'], rock: '#8f8068', dirt: '#a5835a', tree: ['#4d6234', '#647a3c', '#3d532f'], bush: ['#75743c', '#8a8446', '#5e6636'], mix: .25, far: '#7f7c50' },
   pine: { grass: ['#94904f', '#b0a562'], brush: ['#66703c', '#7d8246'], floor: '#4a4e30', green: ['#5f8040', '#769552'], rock: '#7f7a70', dirt: '#8d7252', tree: ['#2c4a34', '#38573a', '#223d30'], bush: ['#58683a', '#6b7a42', '#4a5a34'], mix: .85, far: '#3f553c' },
   red: { grass: ['#c08d55', '#d5a469'], brush: ['#8a7344', '#a08450'], floor: '#74603a', green: ['#7b8a46', '#93a055'], rock: '#a8583a', dirt: '#b87a50', tree: ['#4c6038', '#5b6f3e', '#3f5233'], bush: ['#7f7a48', '#94894f', '#69703f'], mix: .5, far: '#9a6a48' },
   coast: { grass: ['#8f9a56', '#aeb06a'], brush: ['#61713f', '#7a854b'], floor: '#4e5a36', green: ['#6b9248', '#82a75a'], rock: '#87847c', dirt: '#97805f', tree: ['#2f523c', '#3f6444', '#274636'], bush: ['#56703f', '#8a8a4c', '#4a6138'], mix: .6, far: '#5d7050' },
