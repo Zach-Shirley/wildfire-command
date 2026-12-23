@@ -2,10 +2,11 @@
 import { G, CS, W, NONE, TIMBER, at, cx, cz } from '../src/sim/land.js'; import { lookAhead } from '../src/sim/fire.js'; import { rng, clamp } from '../src/sim/util.js'; import { KINDS } from '../src/sim/game.js';
 const hyp = Math.hypot;
 export function makeBot(style, g, seed = 1) {
-  if (style === 'idle') return () => {}; const r = rng(seed * 71 + 3), careful = style === 'careful', every = careful ? 3 : 9; let next = careful ? 1 : 7;
+  if (style === 'idle') return () => {}; const r = rng(seed * 71 + 3), careful = style === 'careful', every = careful ? 3 : 9; let next = careful ? 1 : 7, left = 99; const real = g.order.bind(g); if (!careful) g.order = (u, k, p) => { if (left <= 0) return 'busy'; const e = real(u, k, p); if (!e) left--; return e; }; // a casual player looks every nine minutes and gives two orders
+ 
   const cellsOf = p => p.cells || p.houses.map(h => h.i), planned = () => { const s = new Set(); for (const u of g.units) if (!u.out && u.job?.k === 'line') u.job.cells.slice(u.job.n).forEach(i => s.add(i)); return s; };
   return () => {
-    if (g.t < next || g.over) return; next = g.t + every; const L = g.land, busy = new Set();
+    if (g.t < next || g.over) return; next = g.t + every; const L = g.land, busy = new Set(); left = careful ? 99 : 2;
     if (careful) for (const u of g.units) if (u.risk === 2 && !u.fleeing) { g.pullOut(u); u.rest = g.t + 9; }
     const threat = g.places.filter(p => (p.left ?? 1) > .15).map(p => ({ p, eta: Math.min(...cellsOf(p).map(i => g.fire.state[i] ? 999 : g.etaOf(i))) })).sort((a, b) => a.eta - b.eta);
     const folk = g.places.filter(p => p.people).sort((a, b) => a.eta - b.eta); for (const u of g.units) if (u.type === 'van' && !u.out) { const cur = g.places.find(p => p.people && (u.at === p.id || u.job && hyp(u.job.x - p.x, u.job.z - p.z) < 70)); if (cur) { busy.add(cur); continue; } const p = folk.filter(p => !busy.has(p)).sort((a, b) => (a.eta < 999 ? a.eta : 999 + hyp(a.x - u.x, a.z - u.z)) - (b.eta < 999 ? b.eta : 999 + hyp(b.x - u.x, b.z - u.z)))[0]; if (p && !g.order(u, 'go', [[p.x, p.z]])) busy.add(p); }
