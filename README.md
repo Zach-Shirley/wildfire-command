@@ -1,0 +1,74 @@
+# Wildfire Command
+
+A 3D game about a fire you can't put out. You direct crews, bulldozers, engines and aircraft over a real landscape, and choose what to save.
+
+**Play it: https://zach-shirley.github.io/wildfire-command/**
+
+![A forest fire above a village](docs/night.jpg)
+
+## Status
+
+Finished and playable: eight missions, a daily fire and random fires. It has been tested by scripted players and by AI agents in a real browser. No person has played it through yet, so the difficulty is measured, not felt.
+
+## How to play
+
+1. Choose a unit, then tap where it should go.
+2. To cut a line, press **Cut line** and draw it on the ground. Time stops while you draw, and the label tells you if the fire will get there first.
+3. Turn on the **Forecast** and slide it forward to see where the fire will be.
+4. Get people out, close your lines, and pull crews back before they are cut off.
+
+| | Mouse and keyboard | Touch |
+|---|---|---|
+| Move | Drag, or WASD | Drag |
+| Zoom | Wheel | Pinch |
+| Turn | Right-drag, or Q and E | Twist |
+| Choose a unit | Click, or 1 to 9 | Tap |
+| Pause, forecast | Space, F | Buttons |
+
+## The fire is honest
+
+The same rules apply to every fire, and the forecast runs those same rules forward.
+
+- Fire runs with the wind and uphill. A 40% slope pushes like an 18 km/h wind.
+- Grass burns fast and cool, brush faster than forest, and forest hottest and longest.
+- Bare ground stops it: a finished line, rock, water, or land that has already burned. Roads only stop small flames.
+- Above 18 km/h, burning brush and forest throw embers over lines. An ember smoulders for seven minutes before it spreads.
+- The wind stays within 14° and 4 km/h of the forecast. A change of wind can come up to 8 minutes early or late.
+
+In the rules check, the 30-minute forecast has 13% of its cells wrong and the 60-minute one 19%. A finished line was never crossed without an ember.
+
+## Pictures
+
+| | |
+|---|---|
+| ![Drawing a line around a farm](docs/line.jpg) | ![The forecast](docs/forecast.jpg) |
+| ![Fire on a ridge above the coast](docs/coast.jpg) | ![A phone](docs/phone.jpg) |
+
+## Run it yourself
+
+No build step and nothing to install. Serve the folder and open it:
+
+```
+node tools/serve.mjs 8080
+```
+
+## What was tested
+
+- `tests/rules.mjs`: the fire model and forecast (figures above).
+- `tests/play.mjs`: whole missions by scripted players. Doing nothing loses all eight. A casual player, who looks every nine minutes and gives two orders, wins the first four nearly every time and usually loses the last two.
+- `tests/solve.mjs`: the intended answer to each mission, written as plain orders. All eight can be won.
+- `tests/wild.mjs`: generated fires. Doing nothing lost all 18 tried. Scripted players beat 14 of them.
+- `tests/page.mjs`: the first mission played in a browser with real mouse and touch input, including a reload.
+- Screens looked at on desktop, 1024x600, 375x812 and 812x375.
+
+## Known limits
+
+- On built-in graphics, the Auto setting lowers the sharpness of the picture to stay near 40 to 45 frames a second at full HD. A real phone has not been tested, only a phone-sized browser.
+- Generated fires vary in difficulty. A few may not be winnable.
+- Sound was made from filtered noise and checked for errors, but nobody has listened to it yet.
+
+## How it was made
+
+Designed and built by AI agents (Claude) working for Zach Shirley, in one evening. The rules came first, without any drawing, and were proven by scripted players before the 3D view was made. Every model, texture and sound is made in code; there are no outside art or audio files. The 3D library is [three.js](https://threejs.org) (MIT licence, included in `vendor/`).
+
+All rights reserved; source is public to read.
