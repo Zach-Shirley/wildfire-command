@@ -18,7 +18,7 @@ export class Ground {
     const decl = 'uniform vec3 cG1,cG2,cB1,cB2,cT,cV1,cV2,cR,cD; uniform float uSea;', near = `
       vec2 p=vWP.xz; vec4 n1=nz(p*.0021), n2=nz(p*.011), n3=nz(p*.047); vec2 wr=(n2.rg-.5)*.0145+(n3.rg-.5)*.0042; vec2 uv=muv(p); vec4 F=texture2D(uF,uv+wr); F=pow(F,vec4(1.6)); F/=max(.001,F.r+F.g+F.b+F.a);
       float v=n1.g*.5+n2.r*.3+n3.g*.35; float fine=.8+n3.b*.4; vec3 col=F.r*mix(cG1,cG2,smoothstep(.35,.8,v))+F.g*mix(cB1,cB2,smoothstep(.35,.8,v))+F.b*cT*(.75+.5*n3.r)+F.a*mix(cV1,cV2,smoothstep(.4,.7,n2.g+.18*sin(p.x*.32+p.y*.1))); col*=fine;
-      float sl=1.-normalize(vN).y; float rk=smoothstep(.2,.36,sl+(n3.g-.5)*.13); vec3 rock=cR*(.62+.55*nz(vec2(p.x*.013+p.y*.009,vWP.y*.03)).a+.25*(n3.b-.5)); col=mix(col,rock,rk);
+      float sl=1.-normalize(vN).y; float rk=smoothstep(.2,.36,sl+(n3.g-.5)*.13); float st=nz(vec2(p.x*.004+p.y*.003,vWP.y*.022)).g, ck=nz(p*.021).a*.6+nz(p*.06+.3).a*.5; vec3 rock=cR*(.42+.5*smoothstep(.3,.7,st)+.42*ck+.35*(n3.b-.5)); rock=mix(rock,cT*1.1,.55*smoothstep(.55,.75,n2.r)); col=mix(col,rock,rk);
       if(uSea>-90.){ float sh=smoothstep(uSea+7.,uSea+1.5,vWP.y+(n2.g-.5)*5.); col=mix(col,vec3(.66,.58,.44)*(.8+.3*n3.b),sh); }
       vec4 P=texture2D(uP,uv+(n3.rg-.5)*.0012); vec3 road=mix(cD*1.02,vec3(.36,.34,.33),.55)*(.85+.3*n3.b); col=mix(col,road,smoothstep(.2,.75,P.r));
       vec4 A=texture2D(uA,uv+wr), B=texture2D(uB,uv+wr*.6); float rag=(n3.g-.5)*.55+(n2.b-.5)*.35; float ch=smoothstep(.34,.6,A.r+rag*.8*step(.02,A.r)); vec3 ash=mix(vec3(.026,.024,.023),vec3(.2,.19,.185),smoothstep(.52,.86,n2.g*.6+n3.b*.5)*(1.-B.r)); col=mix(col,ash,ch*.95);

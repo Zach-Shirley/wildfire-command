@@ -21,7 +21,7 @@ export function mat(params = {}, hooks = {}) {
     Object.assign(sh.uniforms, U, hooks.uniforms || {});
     sh.vertexShader = 'varying vec3 vWP;\n' + GLSL + (hooks.decl || '') + (hooks.vdecl || '') + '\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n' + (hooks.vert || '')).replace('#include <project_vertex>', `#include <project_vertex>\n vec4 wp_=vec4(transformed,1.);\n#ifdef USE_INSTANCING\n wp_=instanceMatrix*wp_;\n#endif\n wp_=modelMatrix*wp_; vWP=wp_.xyz;`);
     let f = 'varying vec3 vWP;\n' + GLSL + (hooks.decl || '') + (hooks.fdecl || '') + '\n' + sh.fragmentShader; const add = (k, c) => { if (c) f = f.replace(`#include <${k}>`, `#include <${k}>\n${c}`); };
-    add('color_fragment', hooks.color); add('emissivemap_fragment', (hooks.emit || '') + `\n totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.36,.09)*fireGlow(vWP.xz)*uFlick*${(hooks.lit ?? 2.6).toFixed(1)}*(1.-uDay*.55);`);
+    add('color_fragment', hooks.color); add('normal_fragment_begin', hooks.norm); add('emissivemap_fragment', (hooks.emit || '') + `\n totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.36,.09)*fireGlow(vWP.xz)*uFlick*${(hooks.lit ?? 2.6).toFixed(1)}*(1.-uDay*.55);`);
     f = f.replace('#include <dithering_fragment>', (hooks.end || '') + HAZE + '\n#include <dithering_fragment>'); sh.fragmentShader = f;
   };
   m.customProgramCacheKey = () => (hooks.key || '') + JSON.stringify([hooks.vert, hooks.color, hooks.end, hooks.emit, hooks.lit, hooks.decl]); return m;
@@ -32,10 +32,10 @@ export function noiseTex() {
   const n = new THREE.DataTexture(d, S, S, THREE.RGBAFormat); n.wrapS = n.wrapT = THREE.RepeatWrapping; n.magFilter = THREE.LinearFilter; n.minFilter = THREE.LinearMipmapLinearFilter; n.generateMipmaps = true; n.anisotropy = 4; n.needsUpdate = true; return n;
 }
 const SKY = { // zenith, horizon, sun glow, light, strength, ambient sky, ambient ground, ambient strength
-  late: ['#4a7fae', '#e3c9a2', '#ffbf6a', '#ffd9a0', 3.5, '#a9bfd6', '#8a6a48', 1.05],
-  gold: ['#4d6690', '#f0a868', '#ff8c3c', '#ffb469', 3.3, '#9c9cbc', '#7d5638', 1.0],
-  dusk: ['#2c2c50', '#c8553a', '#ff5a22', '#ff8248', 2.1, '#74628c', '#4e332c', .95],
-  night: ['#080d1f', '#1c2439', '#0a1428', '#8aa6dc', .62, '#34476f', '#141722', .95],
+  late: ['#4a7fae', '#e3c9a2', '#ffbf6a', '#ffd9a0', 3.7, '#a9bfd6', '#8a6a48', 1.45],
+  gold: ['#4d6690', '#f0a868', '#ff8c3c', '#ffb469', 3.7, '#a3a5c8', '#83603f', 1.5],
+  dusk: ['#2c2c50', '#c8553a', '#ff5a22', '#ff8248', 2.6, '#82709c', '#5a3c33', 1.5],
+  night: ['#080d1f', '#1c2439', '#0a1428', '#9db6ea', 1.15, '#41588a', '#1c2130', 1.5],
 }; for (const k in SKY) SKY[k] = SKY[k].map(v => typeof v === 'string' ? C(v) : v);
 const cur = SKY.late.map(v => v.isColor ? v.clone() : v);
 export class Env {
