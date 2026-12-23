@@ -65,10 +65,13 @@ export function makeLand(def) {
   // what grows where
   const fuel = land.fuel = new Uint8Array(G * G), load = land.load = new Float32Array(G * G), damp = land.damp = new Float32Array(G * G), sx = land.sx = new Float32Array(G * G), sz = land.sz = new Float32Array(G * G);
   const f = def.fuel || {}, tree = f.timber ?? .4, brush = f.brush ?? .3;
+  land.cover = (x, z, sl) => {
+    const n = fbm(x / 420, z / 420, 3, s + 41) * .5 + .5 + fbm(x / 110, z / 110, 2, s + 51) * .16, m = fbm(x / 260, z / 260, 3, s + 61) * .5 + .5;
+    let k = n < tree ? TIMBER : m < brush ? BRUSH : GRASS; if (f.fields && k === GRASS && sl < .16) { const fx = Math.floor((x + z * .2) / 210), fz = Math.floor((z - x * .2) / 170), q = Math.abs(Math.sin(fx * 12.9 + fz * 78.2 + s) * 43758.5) % 1; k = q < .3 ? GREEN : GRASS; } return k;
+  };
   for (let i = 0; i < G * G; i++) {
     const x = cx(i), z = cz(i), h = land.height(x, z), [a, b] = slopeAt(x, z), sl = hyp(a, b); sx[i] = a; sz[i] = b;
-    const n = fbm(x / 420, z / 420, 3, s + 41) * .5 + .5 + fbm(x / 110, z / 110, 2, s + 51) * .16, m = fbm(x / 260, z / 260, 3, s + 61) * .5 + .5;
-    let k = n < tree ? TIMBER : m < brush ? BRUSH : GRASS; if (f.fields && k === GRASS && sl < .16) { const fx = Math.floor((x + z * .2) / 210), fz = Math.floor((z - x * .2) / 170), q = Math.abs(Math.sin(fx * 12.9 + fz * 78.2 + s) * 43758.5) % 1; k = q < .3 ? GREEN : GRASS; }
+    let k = land.cover(x, z, sl);
     if (sl > (f.rock ?? .95)) k = NONE; load[i] = .85 + .3 * clamp(.5 + fbm(x / 70, z / 70, 2, s + 71)); damp[i] = 0;
     let near = 9; for (let dz = -3; dz <= 3; dz++) for (let dx = -3; dx <= 3; dx++) { const X = i % G + dx, Z = Math.floor(i / G) + dz; if (X >= 0 && Z >= 0 && X < G && Z < G && water[Z * G + X]) near = Math.min(near, hyp(dx, dz)); } if (near < 2.3 && k !== NONE && sea < -99) k = GREEN;
     const e = Math.min(i % G, G - 1 - i % G, Math.floor(i / G), G - 1 - Math.floor(i / G)); if (e < 5) damp[i] = (5 - e) * .16; // the fire dies down toward the edge of the map
