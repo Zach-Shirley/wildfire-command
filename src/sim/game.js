@@ -100,6 +100,8 @@ export class Game {
     const K = KINDS[u.type]; if (u.type === 'heli') return this.fly(u, dt); if (u.type === 'tanker') return this.tank(u, dt); u.spray = null; if (this.harm(u, dt)) return;
     // Crews don't wait to be burned: when flames are on top of them they run for burned or bare ground, if there is any.
     if (!u.fleeing && u.type !== 'x' && this.hotNear(u, 30) > (u.job?.lit ? .7 : .42) && this.fire.state[at(u.x, u.z)] !== 2) this.flee(u);
+    // Standing idle, they leave before a fierce fire arrives.
+    if (!u.fleeing && !u.job && !u.path && u.eta < 2 && this.fire.state[at(u.x, u.z)] !== 2 && this.fierce(at(u.x, u.z)) > .6 && this.t > (u.nag || 0)) { u.nag = this.t + 3; this.flee(u); }
     if (u.path) { this.move(u, dt); if (u.path) return; if (u.fleeing) { u.fleeing = 0; u.state = 'Waiting'; } if (u.job?.k === 'go') u.job = null; }
     if (u.job && (u.job.k === 'line' || u.job.k === 'burn')) return this.work(u, dt);
     if (u.type === 'van') return this.evacuate(u, dt); if (this.catchEmber(u)) return; if (K.reach) this.fight(u, dt); else u.state = 'Waiting';

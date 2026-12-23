@@ -35,7 +35,7 @@ The same rules apply to every fire, and the forecast runs those same rules forwa
 - Above 18 km/h, burning brush and forest throw embers over lines. An ember smoulders for seven minutes before it spreads.
 - The wind stays within 14° and 4 km/h of the forecast. A change of wind can come up to 8 minutes early or late.
 
-In the rules check, the 30-minute forecast has 13% of its cells wrong and the 60-minute one 19%. A finished line was never crossed without an ember.
+In the rules check, the 30-minute forecast has 14% of its cells wrong and the 60-minute one 20%. A finished line was never crossed without an ember.
 
 ## Pictures
 
@@ -55,8 +55,9 @@ node tools/serve.mjs 8080
 ## What was tested
 
 - `tests/rules.mjs`: the fire model and forecast (figures above).
-- `tests/play.mjs`: whole missions by scripted players. Doing nothing loses all eight. A casual player, who looks every nine minutes and gives two orders, wins the first four nearly every time and usually loses the last two.
+- `tests/play.mjs`: whole missions by scripted players, six runs each. Doing nothing lost all 48. A casual player, who looks every nine minutes and gives two orders, won 23 of 24 in the first four missions, 3 of 6 in "Fire with fire", 6 of 6 in "Help from above", 1 of 6 in "Two valleys" and 2 of 6 in "The long night".
 - `tests/solve.mjs`: the intended answer to each mission, written as plain orders. All eight can be won.
+- `tests/replay.mjs`: an unfinished fire is saved as its orders, and playing them back gives the same fire, cell for cell.
 - `tests/wild.mjs`: generated fires. Doing nothing lost all 18 tried. Scripted players beat 14 of them.
 - `tests/page.mjs`: the first mission played in a browser with real mouse and touch input, including a reload.
 - Screens looked at on desktop, 1024x600, 375x812 and 812x375.
