@@ -5,10 +5,10 @@ import { W } from '../sim/land.js';
 const C = h => new THREE.Color(h), V = (x, y, z) => new THREE.Vector3(x, y, z), tex = () => ({ value: null });
 export const U = {
   uT: { value: 0 }, uSun: { value: V(0, 1, 0) }, uSunCol: { value: C('#fff') }, uHor: { value: C('#fff') }, uZen: { value: C('#fff') }, uGlowCol: { value: C('#000') }, uFog: { value: .0001 }, uDay: { value: 1 }, uSmokeSky: { value: 0 }, uWind: { value: V(1, 0, 0) },
-  uN: tex(), uA: tex(), uB: tex(), uG: tex(), uF: tex(), uP: tex(), uE: tex(), uFlick: { value: 1 }, uCast: { value: 0 }, uCastT: { value: 0 }, uFar: { value: 1 },
+  uN: tex(), uA: tex(), uB: tex(), uG: tex(), uF: tex(), uP: tex(), uE: tex(), uFlick: { value: 1 }, uCast: { value: 0 }, uCastT: { value: 0 }, uFar: { value: 1 }, uNear: { value: 0 },
 };
 export const GLSL = `
-uniform float uT,uFog,uDay,uSmokeSky,uFlick,uCast,uCastT; uniform vec3 uSun,uSunCol,uHor,uZen,uGlowCol,uWind; uniform sampler2D uN,uA,uB,uG,uF,uP,uE;
+uniform float uT,uFog,uDay,uSmokeSky,uFlick,uCast,uCastT,uNear; uniform vec3 uSun,uSunCol,uHor,uZen,uGlowCol,uWind; uniform sampler2D uN,uA,uB,uG,uF,uP,uE;
 vec4 nz(vec2 p){ return texture2D(uN,p); }
 vec2 muv(vec2 p){ return p/${W.toFixed(1)}; }
 vec3 skyCol(vec3 d){ float y=max(d.y,0.); vec3 c=mix(uHor,uZen,1.-exp(-y*4.2)); float s=max(dot(d,uSun),0.); c+=uGlowCol*(pow(s,4.)*.5*exp(-y*4.)+pow(s,40.)*.7); return mix(c,vec3(.30,.17,.12)*(.25+uDay),uSmokeSky*exp(-y*2.2)*.55); }
