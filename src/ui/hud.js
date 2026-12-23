@@ -19,7 +19,7 @@ export class Hud {
   }
   // ---- in a mission ----
   setGame(g, pics) {
-    this.g = g; this.pics = pics; this.cards.innerHTML = this.places.innerHTML = this.marks.innerHTML = ''; this.toast.className = 'toast'; this.queue = []; this.cur = null; this.coach.className = 'coach';
+    this.g = g; this.pics = pics; this.cards.innerHTML = this.places.innerHTML = this.marks.innerHTML = ''; this.cards.classList.toggle('many', g.units.length > 8); this.toast.className = 'toast'; this.queue = []; this.cur = null; this.coach.className = 'coach';
     this.uc = g.units.map((u, i) => { const c = el('button', 'card', `<img src="${pics[u.type]}" alt=""><span><b>${u.name.replace('Evacuation team', 'Evac team')}</b><small></small></span><i class="bar"><u></u></i>`, { onclick: () => this.app.select(u, true) }); this.cards.append(c); const m = el('button', 'mk', `<img src="${pics[u.type]}" alt="">`, { ariaLabel: u.name }); m.onclick = () => this.app.select(u); this.marks.append(m); return { u, c, s: c.querySelector('small'), b: c.querySelector('u'), bar: c.querySelector('.bar'), m }; });
     this.pc = g.places.map(p => { const c = el('button', 'place', `<b>${p.name}</b><small></small>`, { onclick: () => this.app.lookAt(p.x, p.z) }); this.places.append(c); const m = el('div', 'pm', `<b>${p.name}</b><small></small>`); this.marks.append(m); return { p, c, s: c.querySelector('small'), m, ms: m.querySelector('small') }; }); this.edge = [0, 1, 2].map(() => { const e = el('button', 'edge', ICON.out); this.marks.append(e); return e; });
   }

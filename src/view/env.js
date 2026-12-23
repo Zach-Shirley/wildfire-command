@@ -32,10 +32,10 @@ export function noiseTex() {
   const n = new THREE.DataTexture(d, S, S, THREE.RGBAFormat); n.wrapS = n.wrapT = THREE.RepeatWrapping; n.magFilter = THREE.LinearFilter; n.minFilter = THREE.LinearMipmapLinearFilter; n.generateMipmaps = true; n.anisotropy = 4; n.needsUpdate = true; return n;
 }
 const SKY = { // zenith, horizon, sun glow, light, strength, ambient sky, ambient ground, ambient strength
-  late: ['#3f6f9e', '#d9b183', '#ffad58', '#ffe2bf', 3.7, '#8fa9cc', '#6b5138', .92],
-  gold: ['#4d6690', '#f0a868', '#ff8c3c', '#ffcf9e', 3.6, '#9299c4', '#6a4a34', 1.0],
+  late: ['#3f6f9e', '#d9b183', '#ffad58', '#ffe2bf', 3.7, '#8fa9cc', '#6b5138', 1.12],
+  gold: ['#4d6690', '#f0a868', '#ff8c3c', '#ffcf9e', 3.6, '#9299c4', '#6a4a34', 1.3],
   dusk: ['#2c2c50', '#c8553a', '#ff5a22', '#ff9a62', 2.9, '#7f70a4', '#523630', 1.25],
-  night: ['#080d1f', '#1c2439', '#0a1428', '#9db6ea', 1.15, '#41588a', '#1c2130', 1.5],
+  night: ['#080d1f', '#1c2439', '#0a1428', '#a9c0f0', 1.9, '#677ea6', '#33353c', 2.2],
 }; for (const k in SKY) SKY[k] = SKY[k].map(v => typeof v === 'string' ? C(v) : v);
 const cur = SKY.late.map(v => v.isColor ? v.clone() : v);
 export class Env {
