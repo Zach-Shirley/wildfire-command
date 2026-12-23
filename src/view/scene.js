@@ -4,7 +4,7 @@ import { clamp, lerp, smooth, hyp } from '../sim/util.js';
 import { W, G, cx, cz } from '../sim/land.js'; import { KINDS } from '../sim/game.js';
 import { Env, U } from './env.js'; import { LOOKS } from './looks.js'; import { Ground } from './ground.js'; import { Plants } from './plants.js'; import { Fx } from './fx.js'; import { Post } from './post.js';
 import { makeUnits, house, ruin, paint } from './models.js';
-export const QUALITY = { low: { px: 1.0e6, shadow: 0, plants: .5, bloom: 1, msaa: 0, smoke: 260, flames: 700, sparks: 160, detail: .4, cloud: .25 }, medium: { px: 1.9e6, shadow: 1024, plants: .85, bloom: 1, msaa: 0, smoke: 480, flames: 1400, sparks: 320, detail: .6, cloud: .3 }, high: { px: 3.6e6, shadow: 2048, plants: 1, bloom: 1, msaa: 4, smoke: 820, flames: 2600, sparks: 600, detail: 1.25, cloud: .5 } };
+export const QUALITY = { low: { px: 1.0e6, shadow: 0, plants: .5, bloom: 1, msaa: 0, smoke: 260, flames: 700, sparks: 160, detail: .4, cloud: .25 }, medium: { px: 1.9e6, shadow: 1024, plants: .8, bloom: 1, msaa: 0, smoke: 480, flames: 1400, sparks: 320, detail: .5, cloud: .3 }, high: { px: 3.6e6, shadow: 2048, plants: 1, bloom: 1, msaa: 4, smoke: 820, flames: 2600, sparks: 600, detail: 1.25, cloud: .5 } };
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 let models; const houses = {};
 export class View {
