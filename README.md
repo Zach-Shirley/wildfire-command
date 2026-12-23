@@ -55,18 +55,21 @@ node tools/serve.mjs 8080
 ## What was tested
 
 - `tests/rules.mjs`: the fire model and forecast (figures above).
-- `tests/play.mjs`: whole missions by scripted players, six runs each. Doing nothing lost all 48. A casual player, who looks every nine minutes and gives two orders, won 23 of 24 in the first four missions, 3 of 6 in "Fire with fire", 6 of 6 in "Help from above", 1 of 6 in "Two valleys" and 2 of 6 in "The long night".
+- `tests/play.mjs`: whole missions by scripted players, six runs each. Doing nothing lost all 48. A casual player, who looks every nine minutes and gives two orders, won 23 of 24 in the first four missions, 3 of 6 in "Fire with fire", 6 of 6 in "Help from above", 2 of 6 in "Two valleys" and 1 of 6 in "The long night".
 - `tests/solve.mjs`: the intended answer to each mission, written as plain orders. All eight can be won.
 - `tests/replay.mjs`: an unfinished fire is saved as its orders, and playing them back gives the same fire, cell for cell.
 - `tests/wild.mjs`: generated fires. Doing nothing lost all 18 tried. Scripted players beat 14 of them.
+- `tests/days.mjs`: picks each daily fire ahead of time. Until 21 March 2027, every one was beaten by a scripted player and lost by doing nothing.
+- `tests/reopen.mjs`: a half-finished fire survives a page reload exactly, and how loud each sound is.
 - `tests/page.mjs`: the first mission played in a browser with real mouse and touch input, including a reload.
+- One AI tester played it cold and reported what confused it. Its main points were fixed.
 - Screens looked at on desktop, 1024x600, 375x812 and 812x375.
 
 ## Known limits
 
 - On built-in graphics, the Auto setting lowers the sharpness of the picture to stay near 40 to 45 frames a second at full HD. A real phone has not been tested, only a phone-sized browser.
-- Generated fires vary in difficulty. A few may not be winnable.
-- Sound was made from filtered noise and checked for errors, but nobody has listened to it yet.
+- Random fires vary in difficulty and are not checked in advance, so a few may not be winnable. Daily fires are.
+- Sound was made from filtered noise and its levels were measured, but nobody has listened to it yet.
 
 ## How it was made
 
