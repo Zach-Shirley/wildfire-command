@@ -61,6 +61,7 @@ node tools/serve.mjs 8080
 - `tests/wild.mjs`: generated fires. Doing nothing lost all 18 tried. Scripted players beat 14 of them.
 - `tests/days.mjs`: picks each daily fire ahead of time. Until 21 March 2027, every one was beaten by a scripted player and lost by doing nothing.
 - `tests/reopen.mjs`: a half-finished fire survives a page reload exactly, and how loud each sound is.
+- `tests/orders.mjs`: every kind of order given with real clicks on the last mission: burnout, two-tap line, water, retardant, evacuation, pulling out.
 - `tests/page.mjs`: the first mission played in a browser with real mouse and touch input, including a reload.
 - One AI tester played it cold and reported what confused it. Its main points were fixed.
 - Screens looked at on desktop, 1024x600, 375x812 and 812x375.
