@@ -62,7 +62,8 @@ node tools/serve.mjs 8080
 - `tests/days.mjs`: picks each daily fire ahead of time. Until 21 March 2027, every one was beaten by a scripted player and lost by doing nothing.
 - `tests/reopen.mjs`: a half-finished fire survives a page reload exactly, and how loud each sound is.
 - `tests/orders.mjs`: every kind of order given with real clicks on the last mission: burnout, two-tap line, water, retardant, evacuation, pulling out.
-- `tests/pullout.mjs`: pulls out every team that gets a fire warning, then leaves it alone, two runs of each mission. Of 63 pulled out, 1 was hurt later and 11 were warned again after arriving. Before the change it was 9 and 47 of 62.
+- `tests/pullout.mjs`: pulls out every team that gets a fire warning, then leaves it alone, three runs of each mission. Of 87 pulled out, none was hurt later and 7 were warned again after arriving. It also sends teams right up to the fire and pulls them out at the first red warning. Over six fires in every mission that was 0 of 364 hurt or lost; before the way out allowed for heat it was 4 of 364, all on the lake.
+- `tests/window.mjs`: clicking into another window stops time, the click that comes back only starts it again, and "no safe way out" is said when a team is ordered out.
 - `tests/danger.mjs`: the pause says it is a pause, Pull out shows where a team is going, and the result says why a team was hurt.
 - `tests/dayscheck.mjs`: checks the daily fires again after a rule change.
 - `tests/alert.mjs`: a fire warning goes away as soon as it stops being true.
@@ -77,9 +78,10 @@ node tools/serve.mjs 8080
 ## Known limits
 
 - On built-in graphics, the Auto setting lowers the sharpness of the picture to stay near 40 to 45 frames a second at full HD. A real phone has not been tested, only a phone-sized browser.
-- Pulled-out teams go to burned or clear ground and move again by themselves if the fire turns, but no spot is certain: about 1 in 6 were warned again, and 1 of 63 was hurt.
+- Pulled-out teams go to burned or clear ground and move again by themselves if the fire turns, but no spot is certain: about 1 in 12 were warned again. If no way out is safe enough, the game says so and the team is not sent.
+- Teams nobody orders out look after themselves badly on purpose: they run late and by the nearest way. A burnout can also hurt the crew that lit it without a red warning first.
 - The red path and the forecast are only as good as the wind forecast, and they do not count embers or burnouts still to be lit.
-- In the pull-out test's longer run, 11 of 88 teams were warned again and 1 was hurt. That is above the test's own target, so it is reported as failed.
+- The pull-out test wants fewer than 5% of teams warned again after arriving. It gets 8% (7 of 87), so it is reported as failed.
 - Random fires vary in difficulty and are not checked in advance, so a few may not be winnable. Daily fires are.
 - Sound was made from filtered noise and its levels were measured, but nobody has listened to it yet.
 
